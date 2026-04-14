@@ -47,3 +47,15 @@ app.mount(
 @app.get("/api/health")
 def health():
     return {"ok": True}
+
+
+# Serve the built React frontend at the root when present (Docker image
+# copies `webapp/frontend/dist` here). During local dev Vite serves the
+# frontend from port 5173 so this mount is a no-op if the dir is missing.
+_frontend_dist = REPO_ROOT / "webapp" / "frontend" / "dist"
+if _frontend_dist.is_dir():
+    app.mount(
+        "/",
+        StaticFiles(directory=str(_frontend_dist), html=True),
+        name="frontend",
+    )
