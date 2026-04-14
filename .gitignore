@@ -1,0 +1,11 @@
+.env
+out/
+__pycache__/
+*.pyc
+node_modules/
+# Service-account keys / per-project extracted state
+project-*.json
+webapp/backend/data/
+webapp/backend/projects/
+.claude/
+
