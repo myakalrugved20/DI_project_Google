@@ -5,6 +5,7 @@ Run from repo root so `scan_to_docx` is importable:
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -15,6 +16,17 @@ WEBAPP_DIR = Path(__file__).resolve().parents[1]
 for _p in (REPO_ROOT, WEBAPP_DIR):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+
+# Hugging Face Spaces / Docker shim: `GOOGLE_APPLICATION_CREDENTIALS_JSON`
+# carries the service-account JSON as a single env var. The google-cloud
+# libraries expect `GOOGLE_APPLICATION_CREDENTIALS` to be a *file path*, so
+# materialize the JSON to a temp file once at startup. Runs before any
+# `google.cloud.*` imports so the libraries pick up the path.
+_sa_json = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS_JSON")
+if _sa_json and not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
+    _sa_path = Path("/tmp/gcp-sa.json")
+    _sa_path.write_text(_sa_json, encoding="utf-8")
+    os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = str(_sa_path)
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
