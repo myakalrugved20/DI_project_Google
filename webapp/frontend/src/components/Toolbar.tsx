@@ -3,6 +3,8 @@ import type { Project } from '../types/project';
 import { LANGUAGES } from '../types/project';
 import { downloadUrl, retranslate } from '../api/client';
 
+const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSevS4pxpTX9pTEH1j9_rV88lB6O0ILXa0JxWqiokckHCt5jVg/viewform?usp=publish-editor';
+
 interface Props {
   project: Project;
   onProjectUpdate: (p: Project) => void;
@@ -73,6 +75,7 @@ export default function Toolbar({
       </button>
       <button className="primary" onClick={doDownload} disabled={saving}>Download .docx</button>
       <button onClick={onNewUpload}>New</button>
+      <button onClick={() => window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer')}>Feedback</button>
     </div>
   );
 }
